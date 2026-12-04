@@ -141,7 +141,7 @@ function CategoryPage() {
                   </p>
                   <div className="mt-5 flex flex-wrap items-center justify-between border-t border-border pt-4 gap-2">
                     <div className="text-xs uppercase tracking-widest text-muted-foreground">
-                      {p.motorHP > 0 ? `${p.motorHP} HP · ` : ""}{p.airDeliveryCFM > 0 ? `${p.airDeliveryCFM} CFM` : (p.capacityL > 0 ? `${p.capacityL} L` : `${p.weightKg} KG`)}
+                      {(p.motorHP ?? 0) > 0 ? `${p.motorHP} HP · ` : ""}{(p.airDeliveryCFM ?? 0) > 0 ? `${p.airDeliveryCFM} CFM` : ((p.capacityL ?? 0) > 0 ? `${p.capacityL} L` : (p.weightKg !== undefined ? `${p.weightKg} KG` : ""))}
                     </div>
                     <ArrowRight className="h-4 w-4 group-hover:text-flint group-hover:translate-x-1 transition" />
                   </div>

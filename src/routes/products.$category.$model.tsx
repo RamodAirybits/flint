@@ -34,7 +34,7 @@ export const Route = createFileRoute("/products/$category/$model")({
   head: ({ params }) => {
     const p = PRODUCTS.find((x) => x.slug === params.model && x.category === params.category);
     const title = p ? `${p.model} — ${p.series} | FLINT` : "Model — FLINT";
-    const desc = p?.description ?? "FLINT industrial products.";
+    const desc = p?.description ?? `FLINT ${p?.model ?? "industrial"} product.`;
     return {
       meta: [
         { title },
@@ -64,15 +64,15 @@ export const Route = createFileRoute("/products/$category/$model")({
                 brand: { "@type": "Brand", name: "FLINT" },
                 manufacturer: { "@type": "Organization", name: "FLINT" },
                 additionalProperty: [
-                  { "@type": "PropertyValue", name: "Working Pressure", value: `${p.pressureBar} bar` },
-                  { "@type": "PropertyValue", name: "Air Delivery", value: `${p.airDeliveryCFM} CFM` },
-                  { "@type": "PropertyValue", name: "Motor Rating", value: `${p.motorHP} HP` },
-                  { "@type": "PropertyValue", name: "Tank Capacity", value: `${p.capacityL} L` },
-                  { "@type": "PropertyValue", name: "Noise Level", value: `${p.noiseDb} dB(A)` },
-                  { "@type": "PropertyValue", name: "Net Weight", value: `${p.weightKg} kg` },
+                  p.pressureBar ? { "@type": "PropertyValue", name: "Working Pressure", value: `${p.pressureBar} bar` } : null,
+                  p.airDeliveryCFM !== undefined ? { "@type": "PropertyValue", name: "Air Delivery", value: `${p.airDeliveryCFM} CFM` } : null,
+                  p.motorHP ? { "@type": "PropertyValue", name: "Motor Rating", value: `${p.motorHP} HP` } : null,
+                  p.capacityL ? { "@type": "PropertyValue", name: "Tank Capacity", value: `${p.capacityL} L` } : null,
+                  p.noiseDb !== undefined ? { "@type": "PropertyValue", name: "Noise Level", value: `${p.noiseDb} dB(A)` } : null,
+                  p.weightKg !== undefined ? { "@type": "PropertyValue", name: "Net Weight", value: `${p.weightKg} kg` } : null,
                   { "@type": "PropertyValue", name: "Type", value: p.type },
                   { "@type": "PropertyValue", name: "Series", value: p.series },
-                ],
+                ].filter(Boolean),
                 offers: {
                   "@type": "Offer",
                   availability: "https://schema.org/InStock",
@@ -269,18 +269,20 @@ function ModelPage() {
             >
               {product.model}
             </motion.h1>
-            <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl">
-              {product.description}
-            </p>
+            {product.description && (
+              <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl">
+                {product.description}
+              </p>
+            )}
 
             {/* Key stats */}
             <div className="mt-10 grid grid-cols-3 gap-px bg-border">
               {[
-                { label: "Pressure", value: `${product.pressureBar}`, unit: "bar", show: product.pressureBar > 0 },
-                { label: "Output", value: `${product.airDeliveryCFM}`, unit: "CFM", show: product.airDeliveryCFM > 0 },
-                { label: "Motor", value: `${product.motorHP}`, unit: "HP", show: product.motorHP > 0 },
-                { label: "Capacity", value: `${product.capacityL}`, unit: "L", show: product.capacityL > 0 && product.pressureBar === 0 },
-                { label: "Weight", value: `${product.weightKg}`, unit: "kg", show: product.airDeliveryCFM === 0 && product.capacityL === 0 },
+                { label: "Pressure", value: `${product.pressureBar}`, unit: "bar", show: (product.pressureBar ?? 0) > 0 },
+                { label: "Output", value: `${product.airDeliveryCFM}`, unit: "CFM", show: (product.airDeliveryCFM ?? 0) > 0 },
+                { label: "Motor", value: `${product.motorHP}`, unit: "HP", show: (product.motorHP ?? 0) > 0 },
+                { label: "Capacity", value: `${product.capacityL}`, unit: "L", show: (product.capacityL ?? 0) > 0 && (product.pressureBar ?? 0) === 0 },
+                { label: "Weight", value: `${product.weightKg}`, unit: "kg", show: (product.weightKg ?? 0) > 0 && (product.airDeliveryCFM ?? 0) === 0 && (product.capacityL ?? 0) === 0 },
               ].filter(s => s.show).slice(0, 3).map((s) => (
                 <div key={s.label} className="bg-surface p-5">
                   <div className="text-[10px] uppercase tracking-widest text-muted-foreground">
@@ -365,11 +367,12 @@ function ModelPage() {
                   ...(product.capacityL ? [["Capacity", `${product.capacityL} L`]] : []),
                   ...(product.pressureBar ? [["Working Pressure", `${product.pressureBar} bar`]] : []),
                   ...(product.motorHP ? [["Motor Rating", `${product.motorHP} HP`]] : []),
-                  ...(product.airDeliveryCFM ? [["Output Delivery", `${product.airDeliveryCFM} CFM`]] : []),
-                  ...(product.noiseDb ? [["Noise Level", `${product.noiseDb} dB(A)`]] : []),
-                  ["Net Weight", `${product.weightKg} kg`],
-                  ["Power Supply", "415 V / 50 Hz / 3-Phase (or depending on spec)"],
-                  ["Warranty", "24 months standard"],
+                  ...(product.airDeliveryCFM !== undefined ? [["Output Delivery", `${product.airDeliveryCFM} CFM`]] : []),
+                  ...(product.noiseDb !== undefined ? [["Noise Level", `${product.noiseDb} dB(A)`]] : []),
+                  ...(product.weightKg !== undefined ? [["Net Weight", `${product.weightKg} kg`]] : []),
+                  ...(product.powerSupply ? [["Power Supply", product.powerSupply]] : [["Power Supply", "415 V / 50 Hz / 3-Phase"]]),
+                  ...(product.piston !== undefined ? [["Piston", `${product.piston}`]] : []),
+                  ...(product.warranty ? [["Warranty", product.warranty]] : [["Warranty", "24 months standard"]]),
                 ].map(([k, v]) => (
                   <TableRow key={k} className="border-background/15 hover:bg-background/5">
                     <TableCell className="text-background/60 uppercase tracking-wider text-xs py-4">
@@ -385,28 +388,30 @@ function ModelPage() {
       </section>
 
       {/* Applications */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
-        <div className="text-xs text-flint uppercase tracking-[0.3em] mb-4">/ Applications</div>
-        <h2 className="font-display font-bold text-4xl md:text-5xl tracking-tight max-w-3xl">
-          Where the {product.model} earns its keep.
-        </h2>
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {product.applications.map((a, i) => (
-            <motion.div
-              key={a}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.06 }}
-              className="group relative p-8 border border-border hover:border-flint transition overflow-hidden"
-            >
-              <div className="text-flint text-xs uppercase tracking-widest">0{i + 1}</div>
-              <div className="font-display font-bold text-2xl mt-3">{a}</div>
-              <ArrowUp className="absolute top-6 right-6 h-5 w-5 text-muted-foreground group-hover:text-flint transition" />
-            </motion.div>
-          ))}
-        </div>
-      </section>
+      {product.applications && product.applications.length > 0 && (
+        <section className="mx-auto max-w-[1400px] px-6 py-24">
+          <div className="text-xs text-flint uppercase tracking-[0.3em] mb-4">/ Applications</div>
+          <h2 className="font-display font-bold text-4xl md:text-5xl tracking-tight max-w-3xl">
+            Where the {product.model} earns its keep.
+          </h2>
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {product.applications.map((a, i) => (
+              <motion.div
+                key={a}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.06 }}
+                className="group relative p-8 border border-border hover:border-flint transition overflow-hidden"
+              >
+                <div className="text-flint text-xs uppercase tracking-widest">0{i + 1}</div>
+                <div className="font-display font-bold text-2xl mt-3">{a}</div>
+                <ArrowUp className="absolute top-6 right-6 h-5 w-5 text-muted-foreground group-hover:text-flint transition" />
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Exploded View Technology */}
       <section className="relative bg-surface border-y border-border py-24 overflow-hidden">

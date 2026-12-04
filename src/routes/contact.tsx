@@ -114,8 +114,8 @@ function ContactPage() {
                 <option value="vacuum-cleaners">Vacuum Cleaners</option>
                 <option value="hoists">Hoists</option>
                 <option value="welding-plants">Welding Plants</option>
-                <option value="chain-saws">Chain Saws</option>
-                <option value="material-handling">Material Handling</option>
+                <option value="chain-blocks">Chain Blocks</option>
+                <option value="hand-pallet-truck-tile-cutter">Hand Pallet Truck & Tile Cutter</option>
                 <option value="other">Other / Custom Solution</option>
               </select>
             </div>

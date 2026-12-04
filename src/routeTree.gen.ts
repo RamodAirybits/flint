@@ -19,6 +19,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsCategoryRouteImport } from './routes/products.$category'
+import { Route as ProductsVacuumCleanersModelRouteImport } from './routes/products.vacuum-cleaners.$model'
 import { Route as ProductsAirCompressorsModelRouteImport } from './routes/products.air-compressors.$model'
 import { Route as ProductsCategoryModelRouteImport } from './routes/products.$category.$model'
 
@@ -72,6 +73,12 @@ const ProductsCategoryRoute = ProductsCategoryRouteImport.update({
   path: '/products/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductsVacuumCleanersModelRoute =
+  ProductsVacuumCleanersModelRouteImport.update({
+    id: '/products/vacuum-cleaners/$model',
+    path: '/products/vacuum-cleaners/$model',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProductsAirCompressorsModelRoute =
   ProductsAirCompressorsModelRouteImport.update({
     id: '/products/air-compressors/$model',
@@ -97,6 +104,7 @@ export interface FileRoutesByFullPath {
   '/products/$category': typeof ProductsCategoryRouteWithChildren
   '/products/$category/$model': typeof ProductsCategoryModelRoute
   '/products/air-compressors/$model': typeof ProductsAirCompressorsModelRoute
+  '/products/vacuum-cleaners/$model': typeof ProductsVacuumCleanersModelRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -111,6 +119,7 @@ export interface FileRoutesByTo {
   '/products/$category': typeof ProductsCategoryRouteWithChildren
   '/products/$category/$model': typeof ProductsCategoryModelRoute
   '/products/air-compressors/$model': typeof ProductsAirCompressorsModelRoute
+  '/products/vacuum-cleaners/$model': typeof ProductsVacuumCleanersModelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -126,6 +135,7 @@ export interface FileRoutesById {
   '/products/$category': typeof ProductsCategoryRouteWithChildren
   '/products/$category/$model': typeof ProductsCategoryModelRoute
   '/products/air-compressors/$model': typeof ProductsAirCompressorsModelRoute
+  '/products/vacuum-cleaners/$model': typeof ProductsVacuumCleanersModelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/products/$category'
     | '/products/$category/$model'
     | '/products/air-compressors/$model'
+    | '/products/vacuum-cleaners/$model'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -156,6 +167,7 @@ export interface FileRouteTypes {
     | '/products/$category'
     | '/products/$category/$model'
     | '/products/air-compressors/$model'
+    | '/products/vacuum-cleaners/$model'
   id:
     | '__root__'
     | '/'
@@ -170,6 +182,7 @@ export interface FileRouteTypes {
     | '/products/$category'
     | '/products/$category/$model'
     | '/products/air-compressors/$model'
+    | '/products/vacuum-cleaners/$model'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +197,7 @@ export interface RootRouteChildren {
   TechnologyRoute: typeof TechnologyRoute
   ProductsCategoryRoute: typeof ProductsCategoryRouteWithChildren
   ProductsAirCompressorsModelRoute: typeof ProductsAirCompressorsModelRoute
+  ProductsVacuumCleanersModelRoute: typeof ProductsVacuumCleanersModelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/products/vacuum-cleaners/$model': {
+      id: '/products/vacuum-cleaners/$model'
+      path: '/products/vacuum-cleaners/$model'
+      fullPath: '/products/vacuum-cleaners/$model'
+      preLoaderRoute: typeof ProductsVacuumCleanersModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/products/air-compressors/$model': {
       id: '/products/air-compressors/$model'
       path: '/products/air-compressors/$model'
@@ -298,6 +319,7 @@ const rootRouteChildren: RootRouteChildren = {
   TechnologyRoute: TechnologyRoute,
   ProductsCategoryRoute: ProductsCategoryRouteWithChildren,
   ProductsAirCompressorsModelRoute: ProductsAirCompressorsModelRoute,
+  ProductsVacuumCleanersModelRoute: ProductsVacuumCleanersModelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

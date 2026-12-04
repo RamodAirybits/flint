@@ -56,7 +56,7 @@ export const Route = createFileRoute("/products/air-compressors/$model")({
                 "@context": "https://schema.org",
                 "@type": "Product",
                 name: `${p.model} ${p.series} Air Compressor`,
-                description: p.description,
+                description: p.description || `${p.model} air compressor`,
                 image: p.image,
                 sku: p.slug,
                 mpn: p.model,
@@ -65,14 +65,14 @@ export const Route = createFileRoute("/products/air-compressors/$model")({
                 manufacturer: { "@type": "Organization", name: "FLINT" },
                 additionalProperty: [
                   { "@type": "PropertyValue", name: "Working Pressure", value: `${p.pressureBar} bar` },
-                  { "@type": "PropertyValue", name: "Air Delivery (FAD)", value: `${p.airDeliveryCFM} CFM` },
+                  p.airDeliveryCFM !== undefined ? { "@type": "PropertyValue", name: "Air Delivery (FAD)", value: `${p.airDeliveryCFM} CFM` } : null,
                   { "@type": "PropertyValue", name: "Motor Rating", value: `${p.motorHP} HP` },
                   { "@type": "PropertyValue", name: "Tank Capacity", value: `${p.capacityL} L` },
-                  { "@type": "PropertyValue", name: "Noise Level", value: `${p.noiseDb} dB(A)` },
-                  { "@type": "PropertyValue", name: "Net Weight", value: `${p.weightKg} kg` },
+                  p.noiseDb !== undefined ? { "@type": "PropertyValue", name: "Noise Level", value: `${p.noiseDb} dB(A)` } : null,
+                  p.weightKg !== undefined ? { "@type": "PropertyValue", name: "Net Weight", value: `${p.weightKg} kg` } : null,
                   { "@type": "PropertyValue", name: "Type", value: p.type },
                   { "@type": "PropertyValue", name: "Series", value: p.series },
-                ],
+                ].filter(Boolean),
                 offers: {
                   "@type": "Offer",
                   availability: "https://schema.org/InStock",
@@ -284,15 +284,17 @@ function ModelPage() {
             >
               {product.model}
             </motion.h1>
-            <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl">
-              {product.description}
-            </p>
+            {product.description && (
+              <p className="mt-6 text-lg text-muted-foreground leading-relaxed max-w-xl">
+                {product.description}
+              </p>
+            )}
 
             {/* Key stats */}
             <div className="mt-10 grid grid-cols-3 gap-px bg-border">
               {[
                 { label: "Pressure", value: `${product.pressureBar}`, unit: "bar" },
-                { label: "Output", value: `${product.airDeliveryCFM}`, unit: "CFM" },
+                { label: "Tank Capacity", value: `${product.capacityL}`, unit: "L" },
                 { label: "Motor", value: `${product.motorHP}`, unit: "HP" },
               ].map((s) => (
                 <div key={s.label} className="bg-surface p-5">
@@ -378,13 +380,14 @@ function ModelPage() {
                   ["Tank Capacity", `${product.capacityL} L`],
                   ["Working Pressure", `${product.pressureBar} bar`],
                   ["Motor Rating", `${product.motorHP} HP`],
-                  ["Air Delivery (FAD)", `${product.airDeliveryCFM} CFM`],
-                  ["Noise Level", `${product.noiseDb} dB(A)`],
-                  ["Net Weight", `${product.weightKg} kg`],
-                  ["Power Supply", "415 V / 50 Hz / 3-Phase"],
-                  ["Controller", "FLINT Edge IIoT"],
-                  ["Warranty", "24 months standard"],
-                ].map(([k, v]) => (
+                  product.airDeliveryCFM !== undefined ? ["Air Delivery (FAD)", `${product.airDeliveryCFM} CFM`] : null,
+                  product.noiseDb !== undefined ? ["Noise Level", `${product.noiseDb} dB(A)`] : null,
+                  product.weightKg !== undefined ? ["Net Weight", `${product.weightKg} kg`] : null,
+                  product.powerSupply ? ["Power Supply", product.powerSupply] : ["Power Supply", "415 V / 50 Hz / 3-Phase"],
+                  product.piston !== undefined ? ["Piston", `${product.piston}`] : null,
+                  !product.powerSupply ? ["Controller", "FLINT Edge IIoT"] : null,
+                  product.warranty ? ["Warranty", product.warranty] : ["Warranty", "24 months standard"],
+                ].filter((row): row is [string, string] => row !== null).map(([k, v]) => (
                   <TableRow key={k} className="border-background/15 hover:bg-background/5">
                     <TableCell className="text-background/60 uppercase tracking-wider text-xs py-4">
                       {k}
@@ -399,28 +402,30 @@ function ModelPage() {
       </section>
 
       {/* Applications */}
-      <section className="mx-auto max-w-[1400px] px-6 py-24">
-        <div className="text-xs text-flint uppercase tracking-[0.3em] mb-4">/ Applications</div>
-        <h2 className="font-display font-bold text-4xl md:text-5xl tracking-tight max-w-3xl">
-          Where the {product.model} earns its keep.
-        </h2>
-        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {product.applications.map((a, i) => (
-            <motion.div
-              key={a}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.06 }}
-              className="group relative p-8 border border-border hover:border-flint transition overflow-hidden"
-            >
-              <div className="text-flint text-xs uppercase tracking-widest">0{i + 1}</div>
-              <div className="font-display font-bold text-2xl mt-3">{a}</div>
-              <ArrowUp className="absolute top-6 right-6 h-5 w-5 text-muted-foreground group-hover:text-flint transition" />
-            </motion.div>
-          ))}
-        </div>
-      </section>
+      {product.applications && product.applications.length > 0 && (
+        <section className="mx-auto max-w-[1400px] px-6 py-24">
+          <div className="text-xs text-flint uppercase tracking-[0.3em] mb-4">/ Applications</div>
+          <h2 className="font-display font-bold text-4xl md:text-5xl tracking-tight max-w-3xl">
+            Where the {product.model} earns its keep.
+          </h2>
+          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {product.applications.map((a, i) => (
+              <motion.div
+                key={a}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.06 }}
+                className="group relative p-8 border border-border hover:border-flint transition overflow-hidden"
+              >
+                <div className="text-flint text-xs uppercase tracking-widest">0{i + 1}</div>
+                <div className="font-display font-bold text-2xl mt-3">{a}</div>
+                <ArrowUp className="absolute top-6 right-6 h-5 w-5 text-muted-foreground group-hover:text-flint transition" />
+              </motion.div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Exploded View Technology */}
       <section className="relative bg-surface border-y border-border py-24 overflow-hidden">

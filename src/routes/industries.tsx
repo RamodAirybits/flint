@@ -50,10 +50,10 @@ const INDUSTRIES = [
     slug: "construction",
     name: "Construction",
     tagline: "Portable Power",
-    desc: "Robust portable compressors and chain saws for demanding construction and civil engineering sites. Engineered for harsh environments, difficult access, and continuous outdoor operation.",
+    desc: "Robust portable compressors and chain blocks for demanding construction and civil engineering sites. Engineered for harsh environments, difficult access, and continuous outdoor operation.",
     requirements: ["High ambient temperature rating", "Portable configurations", "Diesel / generator compatible", "IP65 rated controls"],
     image: categoryImg,
-    product: "chain-saws",
+    product: "chain-blocks",
   },
   {
     slug: "manufacturing",
